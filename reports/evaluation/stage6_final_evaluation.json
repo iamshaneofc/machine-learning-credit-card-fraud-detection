@@ -1,0 +1,266 @@
+{
+  "model_source": "stage5_lightgbm_no_rel_day.joblib",
+  "random_seed": 42,
+  "probability_note": "Model trained with scale_pos_weight; predicted scores are uncalibrated ranking scores. Threshold selection optimizes decision cutoffs and does not calibrate probabilities.",
+  "pr_auc_definition": "sklearn.metrics.average_precision_score (Average Precision, AP)",
+  "split_summary": [
+    {
+      "split": "train",
+      "rows": 413378,
+      "share_pct": 70.0,
+      "fraud_count": 14538,
+      "fraud_rate_pct": 3.5169,
+      "min_dt": 86400,
+      "max_dt": 10437996
+    },
+    {
+      "split": "val",
+      "rows": 88581,
+      "share_pct": 15.0,
+      "fraud_count": 3042,
+      "fraud_rate_pct": 3.4341,
+      "min_dt": 10438003,
+      "max_dt": 13151840
+    },
+    {
+      "split": "test",
+      "rows": 88581,
+      "share_pct": 15.0,
+      "fraud_count": 3083,
+      "fraud_rate_pct": 3.4804,
+      "min_dt": 13151880,
+      "max_dt": 15811131
+    }
+  ],
+  "feature_engineering_config": {
+    "use_rel_day": false,
+    "missing_indicator_cols": [
+      "R_emaildomain",
+      "P_emaildomain",
+      "DeviceType",
+      "dist1",
+      "addr1"
+    ]
+  },
+  "validation_threshold_selection": {
+    "selected_operating_point": {
+      "name": "max_f1",
+      "threshold": 0.771334988690563,
+      "pr_auc": 0.569732,
+      "roc_auc": 0.923202,
+      "precision": 0.613076,
+      "recall": 0.490138,
+      "f1": 0.544757,
+      "tn": 84598,
+      "fp": 941,
+      "fn": 1551,
+      "tp": 1491,
+      "alert_rate_pct": 2.7455
+    },
+    "operating_points": {
+      "default_0_50": {
+        "threshold": 0.5,
+        "pr_auc": 0.569732,
+        "roc_auc": 0.923202,
+        "precision": 0.297405,
+        "recall": 0.708416,
+        "f1": 0.418935,
+        "tn": 80448,
+        "fp": 5091,
+        "fn": 887,
+        "tp": 2155,
+        "alert_rate_pct": 8.1801
+      },
+      "max_f1": {
+        "threshold": 0.771334988690563,
+        "pr_auc": 0.569732,
+        "roc_auc": 0.923202,
+        "precision": 0.613076,
+        "recall": 0.490138,
+        "f1": 0.544757,
+        "tn": 84598,
+        "fp": 941,
+        "fn": 1551,
+        "tp": 1491,
+        "alert_rate_pct": 2.7455
+      },
+      "high_precision": {
+        "threshold": 0.8311704166471938,
+        "pr_auc": 0.569732,
+        "roc_auc": 0.923202,
+        "precision": 0.700268,
+        "recall": 0.429323,
+        "f1": 0.532301,
+        "tn": 84980,
+        "fp": 559,
+        "fn": 1736,
+        "tp": 1306,
+        "alert_rate_pct": 2.1054
+      },
+      "high_recall": {
+        "threshold": 0.44176549473159493,
+        "pr_auc": 0.569732,
+        "roc_auc": 0.923202,
+        "precision": 0.251765,
+        "recall": 0.750164,
+        "f1": 0.377003,
+        "tn": 78757,
+        "fp": 6782,
+        "fn": 760,
+        "tp": 2282,
+        "alert_rate_pct": 10.2324
+      }
+    },
+    "curve_summary": {
+      "num_thresholds": 88544,
+      "high_precision_floor": 0.7,
+      "high_recall_floor": 0.75
+    }
+  },
+  "holdout_test_evaluation": {
+    "frozen_selected_threshold": {
+      "threshold": 0.771334988690563,
+      "pr_auc": 0.523902,
+      "roc_auc": 0.897929,
+      "precision": 0.552187,
+      "recall": 0.466753,
+      "f1": 0.505889,
+      "tn": 84331,
+      "fp": 1167,
+      "fn": 1644,
+      "tp": 1439,
+      "alert_rate_pct": 2.9419
+    },
+    "provisional_0_50_reference": {
+      "threshold": 0.5,
+      "pr_auc": 0.523902,
+      "roc_auc": 0.897929,
+      "precision": 0.257518,
+      "recall": 0.674992,
+      "f1": 0.372805,
+      "tn": 79498,
+      "fp": 6000,
+      "fn": 1002,
+      "tp": 2081,
+      "alert_rate_pct": 9.1227
+    }
+  },
+  "interpretability": {
+    "method": "LightGBM built-in gain importance and TreeSHAP (pred_contrib=True)",
+    "validation_sample_size": 5000,
+    "note": "Feature attributions reflect model contribution, not causal effects.",
+    "top_15_features": [
+      {
+        "feature": "C13",
+        "mean_abs_treeshap": 0.241684,
+        "mean_signed_treeshap": -0.025646,
+        "gain_importance": 175256.17,
+        "split_count": 458
+      },
+      {
+        "feature": "TransactionAmt",
+        "mean_abs_treeshap": 0.202205,
+        "mean_signed_treeshap": -0.004879,
+        "gain_importance": 176754.12,
+        "split_count": 714
+      },
+      {
+        "feature": "C14",
+        "mean_abs_treeshap": 0.16796,
+        "mean_signed_treeshap": -0.024934,
+        "gain_importance": 391971.01,
+        "split_count": 268
+      },
+      {
+        "feature": "card6",
+        "mean_abs_treeshap": 0.160723,
+        "mean_signed_treeshap": -0.013879,
+        "gain_importance": 131475.1,
+        "split_count": 99
+      },
+      {
+        "feature": "card1",
+        "mean_abs_treeshap": 0.160089,
+        "mean_signed_treeshap": -0.00089,
+        "gain_importance": 229620.6,
+        "split_count": 1086
+      },
+      {
+        "feature": "C5",
+        "mean_abs_treeshap": 0.141437,
+        "mean_signed_treeshap": -0.018671,
+        "gain_importance": 108477.36,
+        "split_count": 124
+      },
+      {
+        "feature": "card2",
+        "mean_abs_treeshap": 0.13709,
+        "mean_signed_treeshap": 0.005891,
+        "gain_importance": 181076.35,
+        "split_count": 905
+      },
+      {
+        "feature": "C1",
+        "mean_abs_treeshap": 0.134722,
+        "mean_signed_treeshap": 0.004805,
+        "gain_importance": 234565.08,
+        "split_count": 278
+      },
+      {
+        "feature": "V70",
+        "mean_abs_treeshap": 0.119061,
+        "mean_signed_treeshap": -0.0125,
+        "gain_importance": 114382.93,
+        "split_count": 23
+      },
+      {
+        "feature": "card5",
+        "mean_abs_treeshap": 0.117352,
+        "mean_signed_treeshap": 0.00123,
+        "gain_importance": 71348.1,
+        "split_count": 326
+      },
+      {
+        "feature": "M4",
+        "mean_abs_treeshap": 0.11488,
+        "mean_signed_treeshap": 0.010752,
+        "gain_importance": 128588.92,
+        "split_count": 117
+      },
+      {
+        "feature": "D1",
+        "mean_abs_treeshap": 0.106912,
+        "mean_signed_treeshap": -0.025983,
+        "gain_importance": 74390.47,
+        "split_count": 334
+      },
+      {
+        "feature": "P_emaildomain",
+        "mean_abs_treeshap": 0.106846,
+        "mean_signed_treeshap": 0.007324,
+        "gain_importance": 86554.02,
+        "split_count": 401
+      },
+      {
+        "feature": "D15",
+        "mean_abs_treeshap": 0.101706,
+        "mean_signed_treeshap": -0.014437,
+        "gain_importance": 103104.79,
+        "split_count": 431
+      },
+      {
+        "feature": "V91",
+        "mean_abs_treeshap": 0.100864,
+        "mean_signed_treeshap": -0.011766,
+        "gain_importance": 70876.66,
+        "split_count": 20
+      }
+    ]
+  },
+  "saved_plots": [
+    "eval_01_pr_roc_curves.png",
+    "eval_02_threshold_tradeoff.png",
+    "eval_03_holdout_confusion_matrix.png",
+    "eval_04_feature_importance_treeshap.png"
+  ]
+}

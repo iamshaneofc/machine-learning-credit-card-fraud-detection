@@ -42,9 +42,11 @@ reports/figures/*
 reports/evaluation/*
 !reports/figures/.gitkeep
 !reports/figures/eda_*.png
+!reports/figures/eval_*.png
 !reports/evaluation/.gitkeep
 !reports/evaluation/stage5_model_comparison.csv
 !reports/evaluation/stage5_model_comparison.json
+!reports/evaluation/stage6_final_evaluation.json
 
 # OS / editor
 .DS_Store
