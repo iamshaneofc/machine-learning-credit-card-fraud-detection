@@ -1,0 +1,6 @@
+experiment,description,num_features,added_behavioral_features,ap,roc_auc,max_f1_threshold,precision,recall,f1,fp,fn,tp,tn,alert_rate_pct,precision_at_80_recall,threshold_at_80_recall,alert_rate_at_80_recall_pct,recall_at_50_precision,threshold_at_50_precision,alert_rate_at_50_precision_pct,meets_80_recall_and_50_precision,train_time_sec,predict_time_sec
+E0,Existing Stage 5 LightGBM baseline (no rel_day),429,0,0.569732,0.923202,0.771335,0.613076,0.490138,0.544757,941,1551,1491,84598,2.7455,0.199656,0.360325,13.7682,0.561473,0.692527,3.8564,False,26.631,0.597
+E1,E1: Frequency & velocity (5 features),434,5,0.565296,0.922087,0.775609,0.612346,0.489152,0.54386,942,1554,1488,84597,2.7433,0.189101,0.354534,14.5426,0.560158,0.695304,3.8473,False,15.251,0.54
+E2,E2: E1 + spending stats (10 features),439,10,0.562709,0.921086,0.799128,0.653071,0.468442,0.545559,757,1617,1425,84782,2.4633,0.186039,0.348288,14.782,0.556213,0.694118,3.8202,False,16.68,0.562
+E3,E3: E2 + card/addr/email links (15 features),444,15,0.562706,0.921597,0.762746,0.599761,0.495069,0.54241,1005,1536,1506,84534,2.8347,0.191835,0.352309,14.3236,0.551611,0.695239,3.7886,False,17.141,0.589
+E4,E4: E3 + chronological fraud rates (21 features),450,21,0.578342,0.920725,0.792214,0.607639,0.517751,0.559105,1017,1467,1575,84522,2.9261,0.193774,0.352981,14.1802,0.572321,0.721916,3.9309,False,17.395,0.617

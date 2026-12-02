@@ -1,0 +1,27 @@
+{
+  "model_name": "lightgbm_e7",
+  "description": "Stage 6.3 E7: Stage 5 LightGBM (no rel_day) + 9 chronological fraud-rate features",
+  "random_seed": 42,
+  "missing_threshold": 0.9,
+  "smoothing": 20.0,
+  "scale_pos_weight": 27.4343,
+  "num_features": 438,
+  "selection_criterion": "validation_max_f1",
+  "selected_threshold": 0.881829,
+  "validation_metrics_only": {
+    "name": "max_f1",
+    "threshold": 0.8818292735355608,
+    "pr_auc": 0.596501,
+    "roc_auc": 0.91899,
+    "precision": 0.712289,
+    "recall": 0.485865,
+    "f1": 0.577682,
+    "tn": 84942,
+    "fp": 597,
+    "fn": 1564,
+    "tp": 1478,
+    "alert_rate_pct": 2.3425
+  },
+  "holdout_accessed": false,
+  "probability_note": "Model trained with scale_pos_weight; scores are uncalibrated ranking scores thresholded at the validation max-F1 cutoff."
+}

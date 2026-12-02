@@ -47,6 +47,13 @@ reports/evaluation/*
 !reports/evaluation/stage5_model_comparison.csv
 !reports/evaluation/stage5_model_comparison.json
 !reports/evaluation/stage6_final_evaluation.json
+!reports/evaluation/stage6_1_ablation.csv
+!reports/evaluation/stage6_1_ablation.json
+!reports/evaluation/stage6_2_ablation.csv
+!reports/evaluation/stage6_2_ablation.json
+!reports/evaluation/stage6_3_ablation.csv
+!reports/evaluation/stage6_3_ablation.json
+!reports/evaluation/stage7_e7_bundle_metadata.json
 
 # OS / editor
 .DS_Store
