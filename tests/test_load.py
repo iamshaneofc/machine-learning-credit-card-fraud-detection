@@ -8,11 +8,16 @@ import pandas as pd
 import pytest
 
 from src.data.load import (
+    estimate_merge_memory_mb,
+    get_system_memory_mb,
     inspect_join_coverage,
+    load_merged_train_data,
     load_train_identity,
     load_train_transaction,
+    merge_transaction_identity,
     read_csv_header,
     summarize_missing_values,
+    validate_merged_data,
     verify_dataset_files,
 )
 from src.utils import config
@@ -162,3 +167,79 @@ def test_loaders_usecols_filtering(tmp_path: Path) -> None:
     assert list(id_df.columns) == ["TransactionID", "DeviceType"]
     assert tx_df["TransactionID"].dtype == "int64"
     assert id_df["TransactionID"].dtype == "int64"
+
+
+def test_memory_helpers_return_valid_metrics() -> None:
+    mem_info = get_system_memory_mb()
+    if mem_info is not None:
+        assert mem_info["total_mb"] > 0
+        assert mem_info["available_mb"] >= 0
+
+    tx_df = pd.DataFrame({"TransactionID": range(5000), "isFraud": [0, 1] * 2500})
+    id_df = pd.DataFrame({"TransactionID": range(2500), "DeviceType": ["mobile"] * 2500})
+    est = estimate_merge_memory_mb(tx_df, id_df)
+    assert est["transaction_mb"] > 0
+    assert est["identity_mb"] > 0
+    assert est["worst_case_peak_mb"] >= est["estimated_merged_mb"]
+
+
+def test_merge_transaction_identity_and_validation() -> None:
+    tx_df = pd.DataFrame(
+        {
+            "TransactionID": [10, 20, 30, 40],
+            "isFraud": [0, 1, 0, 0],
+            "TransactionDT": [86400, 86410, 86420, 86430],
+            "TransactionAmt": [50.0, 120.5, 19.99, 75.0],
+        }
+    )
+    id_df = pd.DataFrame(
+        {
+            "TransactionID": [20, 40],
+            "DeviceType": ["mobile", "desktop"],
+        }
+    )
+
+    merged = merge_transaction_identity(tx_df, id_df, add_indicator=True)
+    report = validate_merged_data(merged, tx_df, id_df, has_indicator=True)
+
+    assert merged.shape == (4, 6)
+    assert list(merged["has_identity"]) == [0, 1, 0, 1]
+    assert report["rows"] == 4
+    assert report["columns"] == 6
+    assert report["key_is_unique"] is True
+    assert report["transaction_values_preserved"] is True
+    assert report["identity_coverage_pct"] == 50.0
+
+
+def test_merge_rejects_duplicate_keys_and_label_mutation() -> None:
+    tx_df = pd.DataFrame({"TransactionID": [1, 2], "isFraud": [0, 1]})
+    dup_id_df = pd.DataFrame({"TransactionID": [1, 1], "DeviceType": ["mobile", "desktop"]})
+
+    with pytest.raises(pd.errors.MergeError):
+        merge_transaction_identity(tx_df, dup_id_df)
+
+    merged = merge_transaction_identity(tx_df, dup_id_df.iloc[:1])
+    tampered = merged.copy()
+    tampered.loc[1, "isFraud"] = 0
+    with pytest.raises(ValueError, match="isFraud"):
+        validate_merged_data(tampered, tx_df, dup_id_df.iloc[:1])
+
+
+def test_load_merged_train_data_end_to_end(tmp_path: Path) -> None:
+    _write_csv(
+        tmp_path / DATASET_FILES["train_transaction"],
+        "TransactionID,isFraud,TransactionDT,TransactionAmt\n"
+        "100,0,86400,25.0\n"
+        "101,1,86405,99.5\n",
+    )
+    _write_csv(
+        tmp_path / DATASET_FILES["train_identity"],
+        "TransactionID,DeviceType\n"
+        "101,mobile\n",
+    )
+
+    merged, report = load_merged_train_data(data_dir=tmp_path)
+    assert merged.shape == (2, 6)
+    assert report["rows"] == 2
+    assert report["identity_coverage_pct"] == 50.0
+    assert report["transaction_values_preserved"] is True

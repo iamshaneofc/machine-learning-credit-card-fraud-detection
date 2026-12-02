@@ -41,6 +41,7 @@ models/*
 reports/figures/*
 reports/evaluation/*
 !reports/figures/.gitkeep
+!reports/figures/eda_*.png
 !reports/evaluation/.gitkeep
 
 # OS / editor

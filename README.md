@@ -2,7 +2,7 @@
 
 An end-to-end machine learning project to identify potentially fraudulent credit card transactions while minimizing unnecessary declines of legitimate transactions.
 
-> **Project status:** Initial structure created. Dataset selection and implementation are pending.
+> **Project status:** Stage 1 (Dataset Understanding) and Stage 2 (Validated Merge & Exploratory Data Analysis) complete. Stage 3 (Chronological Split & Preprocessing) pending.
 
 ## Problem
 
@@ -62,7 +62,22 @@ pip install -r requirements.txt
 
 ## Dataset
 
-The dataset has not yet been selected. We will choose it after checking that its fields support the assignment's transaction, timestamp, payment-pattern and customer-activity requirements. See [data/README.md](data/README.md).
+This project uses the **IEEE-CIS Fraud Detection** dataset (`train_transaction.csv`: `590,540 x 394`; `train_identity.csv`: `144,233 x 41`), left-joined 1-to-1 on `TransactionID` into `590,540 x 435` (including the `has_identity` indicator). Because `test_transaction.csv` (`393` columns) does not include `isFraud`, all model validation and final test evaluation use a chronological holdout split from the labelled training timeline. See [data/README.md](data/README.md) and [notebooks/01_dataset_understanding.ipynb](notebooks/01_dataset_understanding.ipynb).
+
+## Key EDA findings & implications
+
+From [notebooks/02_exploratory_data_analysis.ipynb](notebooks/02_exploratory_data_analysis.ipynb) (training data only; figures in `reports/figures/`):
+
+- **Class imbalance:** `20,663` fraudulent transactions (`3.499%`) vs. `569,877` legitimate (`96.501%`).
+  - *Implication:* Use PR-AUC as the primary ranking metric (with ROC-AUC secondary), handle class imbalance without leakage, and tune decision thresholds on validation data.
+- **Temporal drift (`TransactionDT`):** Daily volume (`2,048`–`6,852`) and fraud rate shift across the `182`-day relative offset (`2.5317%` in days `1–30` vs. `4.00%–4.04%` in days `31–90` and `3.41%–3.48%` in days `121–185`), with `17,191` duplicate timestamps.
+  - *Implication:* Split train/validation/holdout-test **chronologically** (keeping tied `TransactionDT` timestamps together), never randomly.
+- **Identity coverage (`has_identity`):** Transactions with identity records (`24.4239%`, `n=144,233`) show a `7.8470%` fraud rate vs. `2.0939%` without (`n=446,307`), reflecting product/channel mix rather than a direct causal driver.
+  - *Implication:* Retain `has_identity` as an explicit feature.
+- **Channel, card & amount patterns (`min_count = 500`):** Elevated fraud rates appear in `ProductCD == 'C'` (`11.6873%`, `n=68,519`), `mobile` (`10.1662%`, `n=55,645`), `credit` cards (`6.6785%`, `n=148,986`), and both small `(0, 25]` (`6.1972%`, `n=50,829`) and larger `>200` amounts (`~4.41%`).
+  - *Implication:* Use non-linear tree models alongside a linear baseline, and encode categoricals strictly on the training split.
+- **Informative missingness:** Missingness differs by up to `31–32` percentage points between classes on `R_emaildomain` and `id_*` fields due to channel-specific collection.
+  - *Implication:* Preserve missingness signal via explicit `<MISSING>` categories and missingness indicators fitted on the training split only.
 
 ## Evaluation
 
