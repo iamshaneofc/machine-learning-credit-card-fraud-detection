@@ -2,7 +2,7 @@
 
 An end-to-end machine learning project to identify potentially fraudulent credit card transactions while minimizing unnecessary declines of legitimate transactions.
 
-> **Project status:** Stage 1 (Dataset Understanding) and Stage 2 (Validated Merge & Exploratory Data Analysis) complete. Stage 3 (Chronological Split & Preprocessing) pending.
+> **Project status:** Stages 1–4 complete (Dataset Understanding, Validated Merge & EDA, Chronological Splitting & Preprocessing, Feature Engineering). Stage 5 (Model Development) pending.
 
 ## Problem
 
@@ -78,6 +78,20 @@ From [notebooks/02_exploratory_data_analysis.ipynb](notebooks/02_exploratory_dat
   - *Implication:* Use non-linear tree models alongside a linear baseline, and encode categoricals strictly on the training split.
 - **Informative missingness:** Missingness differs by up to `31–32` percentage points between classes on `R_emaildomain` and `id_*` fields due to channel-specific collection.
   - *Implication:* Preserve missingness signal via explicit `<MISSING>` categories and missingness indicators fitted on the training split only.
+
+## Engineered features (Stage 4)
+
+Implemented in [src/features/build_features.py](src/features/build_features.py) as deterministic, row-wise transformations with zero future or target leakage (`+10` features, expanding retained model inputs from `420` to `430` under the `0.90` training-missingness threshold):
+
+- **Relative time features** (from `TransactionDT`, treated strictly as a relative offset):
+  - `rel_day` (`TransactionDT // 86400`): captures coarse relative-day regime shifts observed in EDA (note: monotonic across chronological splits, so out-of-time generalization should be verified during modeling).
+  - `rel_hour` (`(TransactionDT % 86400) / 3600.0`): captures the 24-hour relative activity cycle.
+  - `rel_hour_sin`, `rel_hour_cos`: cyclical sine/cosine encoding of the 24-hour cycle so linear models treat hour `23.9` and hour `0.1` as adjacent.
+- **Transaction amount:**
+  - `TransactionAmt_log1p` (`log1p(TransactionAmt)`): compresses extreme right-skew (`0.251`–`31,937.391`) for linear models while retaining the original `TransactionAmt`.
+- **Informative missingness indicators** (`is_missing_*`, `int8`):
+  - `is_missing_R_emaildomain`, `is_missing_P_emaildomain`, `is_missing_DeviceType`, `is_missing_dist1`, `is_missing_addr1`: capture channel- and telemetry-linked missingness gaps identified in Stage 2 without creating redundant flags for every column.
+- **Retained attributes & boundaries:** Existing categorical features (`ProductCD`, `card4`, `card6`, email domains, `DeviceType`) are preserved for Stage 3's train-only encoders (`OneHotEncoder` for linear, `OrdinalEncoder` baseline for trees). `TransactionID`, `TransactionDT`, and `isFraud` remain excluded from model inputs.
 
 ## Evaluation
 
