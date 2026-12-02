@@ -21,20 +21,20 @@ Fraudulent card-not-present transactions represent a rare, high-cost minority cl
 ## 2. Methodology
 
 ### 2.1 Chronological Splitting & Anti-Leakage Discipline
-- Sorted deterministically by `(TransactionDT, TransactionID)` and split into **70% Train / 15% Validation / 15% Holdout Test** ([src/data/split.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/src/data/split.py)), snapping boundaries to `TransactionDT` groups so identical timestamps never cross split boundaries:
+- Sorted deterministically by `(TransactionDT, TransactionID)` and split into **70% Train / 15% Validation / 15% Holdout Test** ([src/data/split.py](../src/data/split.py)), snapping boundaries to `TransactionDT` groups so identical timestamps never cross split boundaries:
   - `train`: `413,378` rows (`14,538` frauds, `3.5169%`, `TransactionDT` `86,400 .. 10,437,996`)
   - `val`: `88,581` rows (`3,042` frauds, `3.4341%`, `TransactionDT` `10,438,003 .. 13,151,840`)
   - `test` *(holdout)*: `88,581` rows (`3,083` frauds, `3.4804%`, `TransactionDT` `13,151,880 .. 15,811,131`)
 
 ### 2.2 Preprocessing & Imbalance Strategy
-- **Train-only feature filtering & preprocessing ([src/features/preprocess.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/src/features/preprocess.py)):** Excluded `TransactionID`, `TransactionDT`, and `isFraud`; dropped `12` columns exceeding `90%` missingness in `train`; median-imputed numeric columns (`float32`); imputed missing categoricals with `"<MISSING>"` to preserve channel-missingness signal.
+- **Train-only feature filtering & preprocessing ([src/features/preprocess.py](../src/features/preprocess.py)):** Excluded `TransactionID`, `TransactionDT`, and `isFraud`; dropped `12` columns exceeding `90%` missingness in `train`; median-imputed numeric columns (`float32`); imputed missing categoricals with `"<MISSING>"` to preserve channel-missingness signal.
 - **Model-appropriate encoding:** Sparse `OneHotEncoder` + `StandardScaler` (`2,513` CSR cols) for Logistic Regression; `OrdinalEncoder(unknown_value=-1)` for tree baselines (acknowledging artificial integer ordering as a practical baseline).
 - **Imbalance handling:** Cost-weighted loss (`class_weight="balanced"` / `"balanced_subsample"` and LightGBM `scale_pos_weight = 27.4343`) computed strictly from `train` labels.
 
 ### 2.3 Feature Engineering & Behavioral Ablations
-- **Stage 4 stateless features ([src/features/build_features.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/src/features/build_features.py)):** `rel_day` (later ablated out), `rel_hour`, `rel_hour_sin`, `rel_hour_cos`, `TransactionAmt_log1p`, and 5 informative `is_missing_*` flags (`R_emaildomain`, `P_emaildomain`, `DeviceType`, `dist1`, `addr1`).
+- **Stage 4 stateless features ([src/features/build_features.py](../src/features/build_features.py)):** `rel_day` (later ablated out), `rel_hour`, `rel_hour_sin`, `rel_hour_cos`, `TransactionAmt_log1p`, and 5 informative `is_missing_*` flags (`R_emaildomain`, `P_emaildomain`, `DeviceType`, `dist1`, `addr1`).
 - **Stage 5 `rel_day` ablation:** Removing monotonic `rel_day` improved LightGBM validation AP (`0.568156 → 0.569732`) and ROC-AUC (`0.917897 → 0.923202`) because out-of-time validation days do not overlap training days.
-- **Stage 6.1–6.3 causal behavioral & fraud-rate features ([src/features/behavioral.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/src/features/behavioral.py)):**
+- **Stage 6.1–6.3 causal behavioral & fraud-rate features ([src/features/behavioral.py](../src/features/behavioral.py)):**
   - `E1–E3` (`card1`-only frequency, spending stats, and address/email novelty) added slight noise (`AP 0.5627–0.5653`) because `card1` is a coarse issuer/program bucket rather than an individual user ID.
   - Isolating **strictly chronological (`< TransactionDT`) smoothed historical fraud rates** (`smoothing = 20.0`, atomic read-before-update batches, frozen end-of-training lookup for validation/inference without reading validation labels) improved validation AP strongly in `E5`, `E6`, and `E7`.
 
@@ -79,8 +79,8 @@ Because `scale_pos_weight = 27.4343` shifts raw scores upward, threshold selecti
 
 ## 6. API Implementation
 
-- **Inference module ([src/models/predict.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/src/models/predict.py)):** Loads `models/e7_fraud_model.joblib`, validates `TransactionDT >= 0` and `TransactionAmt >= 0`, fills omitted optional fields safely, applies Stage 4 features + frozen `ChronologicalTargetEncoder` + Stage 3 `ColumnTransformer` + LightGBM scoring, and outputs `fraud_risk_score`, `predicted_class`, and `threshold`.
-- **FastAPI service ([app/main.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/app/main.py), [app/schemas.py](file:///Z:/ML%20Fraud%20Detection/machine-learning-credit-card-fraud-detection/app/schemas.py)):**
+- **Inference module ([src/models/predict.py](../src/models/predict.py)):** Loads `models/e7_fraud_model.joblib`, validates `TransactionDT >= 0` and `TransactionAmt >= 0`, fills omitted optional fields safely, applies Stage 4 features + frozen `ChronologicalTargetEncoder` + Stage 3 `ColumnTransformer` + LightGBM scoring, and outputs `fraud_risk_score`, `predicted_class`, and `threshold`.
+- **FastAPI service ([app/main.py](../app/main.py), [app/schemas.py](../app/schemas.py)):**
   - `GET /health`: returns readiness (`200`) or `503` if the model bundle fails to load.
   - `POST /predict`: Pydantic validation (`422` on negative/missing/non-finite fields, sanitized `RequestValidationError` handler), unseen category tolerance, and explicit `probability_note` clarifying that `fraud_risk_score` is an uncalibrated ranking score.
 

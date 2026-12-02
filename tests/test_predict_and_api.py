@@ -127,12 +127,25 @@ def test_predict_pipeline_validation_and_loading_errors(tmp_path: Path) -> None:
         load_prediction_bundle(incomplete)
 
     bundle = load_prediction_bundle(_create_persisted_e7_bundle(tmp_path / "e7.joblib"))
-    with pytest.raises(ValueError, match="TransactionAmt"):
-        predict_transaction({"TransactionDT": 100, "TransactionAmt": -10.0}, bundle=bundle)
     with pytest.raises(ValueError, match="TransactionDT"):
         predict_transaction({"TransactionDT": None, "TransactionAmt": 10.0}, bundle=bundle)
     with pytest.raises(ValueError, match="empty"):
         predict_transactions([], bundle=bundle)
+
+
+@pytest.mark.parametrize(
+    "invalid_amt",
+    ["abc", None, float("nan"), float("inf"), float("-inf"), -10.0],
+)
+def test_predict_pipeline_rejects_invalid_transaction_amt(tmp_path: Path, invalid_amt) -> None:
+    bundle = load_prediction_bundle(_create_persisted_e7_bundle(tmp_path / "e7_amt.joblib"))
+    with pytest.raises(ValueError, match="TransactionAmt"):
+        predict_transaction({"TransactionDT": 100, "TransactionAmt": invalid_amt}, bundle=bundle)
+
+    valid_int = predict_transaction({"TransactionDT": 100, "TransactionAmt": 50}, bundle=bundle)
+    valid_float = predict_transaction({"TransactionDT": 100, "TransactionAmt": 50.0}, bundle=bundle)
+    assert valid_int["fraud_risk_score"] == valid_float["fraud_risk_score"]
+    assert 0.0 <= valid_float["fraud_risk_score"] <= 1.0
 
 
 def test_fastapi_endpoints_valid_invalid_and_missing_model(tmp_path: Path) -> None:

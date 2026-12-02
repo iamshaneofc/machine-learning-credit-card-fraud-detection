@@ -99,13 +99,16 @@ def prepare_inference_dataframe(
         raise ValueError("TransactionDT must be finite and non-negative.")
     df["TransactionDT"] = dt_vals.astype(np.int64)
 
-    amt_vals = pd.to_numeric(df["TransactionAmt"], errors="coerce")
-    if df["TransactionAmt"].notna().any() and (
-        not np.isfinite(amt_vals.dropna().to_numpy(dtype=np.float64)).all()
-        or (amt_vals.dropna() < 0).any()
-    ):
+    if df["TransactionAmt"].isna().any():
+        raise ValueError("TransactionAmt cannot be null.")
+    try:
+        amt_vals = pd.to_numeric(df["TransactionAmt"], errors="raise")
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"TransactionAmt must be numeric: {exc}") from exc
+    amt_arr = amt_vals.to_numpy(dtype=np.float64)
+    if not np.isfinite(amt_arr).all() or (amt_arr < 0).any():
         raise ValueError("TransactionAmt must be finite and non-negative.")
-    df["TransactionAmt"] = amt_vals.astype(np.float64)
+    df["TransactionAmt"] = amt_arr
 
     # Determine raw columns expected before Stage 4 & E7 feature generation
     engineered_set = set(ENGINEERED_FEATURE_NAMES) | set(bundle["target_encoder"].key_specs.keys())

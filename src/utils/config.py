@@ -7,7 +7,6 @@ from pathlib import Path
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 
-DEFAULT_RAW_DATA_DIR: Path = Path(r"Z:\ML Fraud Detection\ieee-fraud-detection")
 REPO_RAW_DATA_DIR: Path = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DATA_DIR: Path = PROJECT_ROOT / "data" / "processed"
 
@@ -32,12 +31,9 @@ def get_data_dir() -> Path:
 
     Precedence:
     1. ``IEEE_FRAUD_DATA_DIR`` environment variable (if set).
-    2. ``DEFAULT_RAW_DATA_DIR`` (existing local extracted dataset).
-    3. ``REPO_RAW_DATA_DIR`` (``data/raw/`` fallback).
+    2. ``REPO_RAW_DATA_DIR`` (``data/raw/`` default).
     """
     env_dir = os.environ.get("IEEE_FRAUD_DATA_DIR")
     if env_dir:
         return Path(env_dir)
-    if DEFAULT_RAW_DATA_DIR.exists():
-        return DEFAULT_RAW_DATA_DIR
     return REPO_RAW_DATA_DIR

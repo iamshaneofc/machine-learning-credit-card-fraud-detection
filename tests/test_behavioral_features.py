@@ -7,7 +7,6 @@ import pandas as pd
 import pytest
 
 from src.features.behavioral import (
-    CausalBehaviorTracker,
     ChronologicalTargetEncoder,
     E1_FEATURES,
     E2_FEATURES,

@@ -138,13 +138,6 @@ def test_get_data_dir_env_and_fallbacks(tmp_path: Path, monkeypatch: pytest.Monk
     assert get_data_dir() == custom_dir
 
     monkeypatch.delenv("IEEE_FRAUD_DATA_DIR", raising=False)
-    existing_default = tmp_path / "default_raw"
-    existing_default.mkdir()
-    monkeypatch.setattr(config, "DEFAULT_RAW_DATA_DIR", existing_default)
-    assert get_data_dir() == existing_default
-
-    missing_default = tmp_path / "missing_default_raw"
-    monkeypatch.setattr(config, "DEFAULT_RAW_DATA_DIR", missing_default)
     assert get_data_dir() == config.REPO_RAW_DATA_DIR
 
 

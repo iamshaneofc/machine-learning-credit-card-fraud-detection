@@ -21,19 +21,19 @@ The assignment asks for a machine learning-based system that analyzes transactio
 - Evaluate the final model on an untouched test set.
 - Document model limitations and provide a prediction interface.
 
-## Planned workflow
+## Completed workflow
 
-1. Dataset selection and data understanding
+1. Dataset loading and understanding
 2. Exploratory data analysis
-3. Data validation and preprocessing
-4. Feature engineering
-5. Train, validation and test split
-6. Baseline model
-7. Imbalance handling and model comparison
-8. Hyperparameter tuning
-9. Decision-threshold selection
-10. Final evaluation and interpretability
-11. Prediction interface and tests
+3. Chronological splitting and preprocessing
+4. Stateless feature engineering
+5. Baseline model training and comparison
+6. Threshold optimization and baseline holdout evaluation
+7. Behavioral and historical fraud-rate feature ablations
+8. E7 model training and inference pipeline
+9. FastAPI service and automated testing
+
+*(Models used fixed baseline hyperparameters across model families and feature sets; automated hyperparameter tuning remains future work.)*
 
 ## Repository structure
 
@@ -120,16 +120,7 @@ All model comparisons were conducted on the same chronological validation split 
 
 ## Evaluation
 
-Because fraud detection is an imbalanced classification problem, accuracy alone is not sufficient. The evaluation will include:
-
-- Precision and recall for the fraud class
-- F1-score
-- Confusion matrix
-- Precision-recall curve and Average Precision (AP, reported as `pr_auc` via `sklearn.metrics.average_precision_score`)
-- ROC-AUC as a secondary metric
-- False-positive and false-negative counts at the selected threshold
-
-The final test set will not be used for model selection or threshold tuning.
+Because of the `3.499%` fraud prevalence, models were ranked primarily by Average Precision (`pr_auc` via `sklearn.metrics.average_precision_score`), alongside `ROC-AUC`, precision, recall, F1-score, alert rate, and confusion-matrix counts at the selected cutoff. Feature ablations (`E0–E7`), model selection, and `max_f1` threshold selection used only the chronological validation split; the locked holdout split was evaluated once on the Stage 5/6 `E0` baseline (`stage6_final_evaluation.json`) and was not used to evaluate `E7`.
 
 ## Reproducibility
 
