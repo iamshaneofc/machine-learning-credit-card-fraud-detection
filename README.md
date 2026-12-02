@@ -100,7 +100,7 @@ Because fraud detection is an imbalanced classification problem, accuracy alone 
 - Precision and recall for the fraud class
 - F1-score
 - Confusion matrix
-- Precision-recall curve and average precision (PR-AUC)
+- Precision-recall curve and Average Precision (AP, reported as `pr_auc` via `sklearn.metrics.average_precision_score`)
 - ROC-AUC as a secondary metric
 - False-positive and false-negative counts at the selected threshold
 

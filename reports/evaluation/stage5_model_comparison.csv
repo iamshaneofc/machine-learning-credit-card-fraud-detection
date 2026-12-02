@@ -1,0 +1,5 @@
+model_name,feature_set,num_input_features,transformed_features,imbalance_strategy,threshold,pr_auc,roc_auc,precision,recall,f1,tn,fp,fn,tp,train_time_sec,predict_time_sec
+lightgbm_no_rel_day,without_rel_day,429,429,scale_pos_weight=27.4343,0.5,0.569732,0.923202,0.297405,0.708416,0.418935,80448,5091,887,2155,26.631,0.957
+lightgbm_all_features,all_stage4,430,430,scale_pos_weight=27.4343,0.5,0.568156,0.917897,0.268227,0.723208,0.39132,79537,6002,842,2200,29.957,1.049
+random_forest,all_stage4,430,430,class_weight=balanced_subsample,0.5,0.465026,0.876556,0.314062,0.553583,0.400762,81861,3678,1358,1684,60.649,1.263
+logistic_regression,all_stage4,430,2513,class_weight=balanced,0.5,0.414252,0.848874,0.124458,0.736358,0.212928,69781,15758,802,2240,454.775,0.078
